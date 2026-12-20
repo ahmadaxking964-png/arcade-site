@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <title>ARCADE — منطقة اللعب</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #090b14;
+      color: #f5f5fa;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 88% 0%, rgba(115, 77, 255, .21), transparent 38rem),
+        radial-gradient(ellipse at 4% 55%, rgba(31, 187, 190, .07), transparent 34rem),
+        #090b14;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .page { width: min(1240px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid #242637;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 800; letter-spacing: .2px; }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #a48dff55;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #a28cff, #593dd2);
+      box-shadow: 0 8px 30px #6950df55;
+      font-size: 22px;
+    }
+    .header-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      color: #c4c5d2;
+      font-size: 12px;
+      background: #171a28;
+      border: 1px solid #2b2e40;
+      border-radius: 999px;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #63e3b2; box-shadow: 0 0 12px #63e3b2; }
+
+    main { padding: 44px 0 64px; }
+
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 28px; }
+    .eyebrow { display: flex; align-items: center; gap: 8px; color: #b6a8ff; font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: #947aff; }
+    h1 { margin: 12px 0 9px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -.8px; }
+    h1 span { color: #aa98ff; }
+    .intro p { margin: 0; color: #a5a7b6; line-height: 1.8; font-size: 14px; }
+    .hero-tip { max-width: 230px; padding: 15px 18px; border-right: 2px solid #8268fa; color: #b9bbca; font-size: 12px; line-height: 1.8; background: linear-gradient(90deg, transparent, #211d37); border-radius: 0 12px 12px 0; }
+    .hero-tip strong { display: block; color: #eeeaff; font-size: 13px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+    .panel {
+      background: linear-gradient(145deg, #191c2aee, #131621f2);
+      border: 1px solid #2b2e40;
+      border-radius: 21px;
+      box-shadow: 0 22px 70px #00000030, inset 0 1px #ffffff08;
+    }
+
+    .player-panel { padding: 20px; }
+    .player-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .player-actions { display: flex; align-items: center; gap: 12px; }
+    h2 { margin: 0; font-size: 16px; }
+    .playing-label { color: #a5a7b6; font-size: 12px; }
+    .open-game-link {
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #8469ff, #6245dc);
+      border: 1px solid #aa96ff55;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px #6043df35;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .open-game-link:hover { transform: translateY(-1px); box-shadow: 0 9px 24px #6043df55; }
+    .open-game-link[hidden] { display: none; }
+    .screen {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid #34374a;
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 50% 46%, #282342, transparent 56%),
+        radial-gradient(ellipse at 50% 100%, #1a2835, transparent 45%),
+        #0c0d13;
+    }
+    .screen iframe { width: 100%; height: 100%; border: 0; background: #0c0d13; }
+    .empty-screen { padding: 20px; text-align: center; color: #9b9dae; line-height: 1.8; font-size: 13px; }
+    .empty-screen span { display: block; margin-bottom: 12px; font-size: 48px; filter: drop-shadow(0 6px 18px #987bff55); }
+    .screen-note { margin: 13px 2px 1px; color: #888b9c; font-size: 11px; line-height: 1.8; }
+
+    .library { padding: 20px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .count { color: #9295a6; font-size: 12px; }
+    .search-input { margin-bottom: 10px; padding-right: 36px; background-image: radial-gradient(circle at center, transparent 4px, #85889a 4.5px, #85889a 5.5px, transparent 6px); background-size: 15px 15px; background-repeat: no-repeat; background-position: right 13px center; }
+    .games { display: grid; gap: 8px; max-height: 292px; overflow-y: auto; margin-bottom: 16px; padding-left: 2px; scrollbar-color: #44445e transparent; scrollbar-width: thin; }
+    .game-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .game-select {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      color: #eeeef5;
+      text-align: right;
+      background: #202332;
+      border: 1px solid #ffffff08;
+      border-radius: 12px;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .game-select:hover, .game-select.active { border-color: #7960ee; background: #28243e; transform: translateX(-2px); }
+    .game-emoji { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; font-size: 16px; background: #2d2b45; border-radius: 9px; }
+    .game-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .quick-launch, .remove-button {
+      display: grid;
+      place-items: center;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 42px;
+      color: #aeb0bf;
+      background: #171a25;
+      border: 1px solid #343646;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: color .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .quick-launch { color: #c2b6ff; font-size: 17px; }
+    .quick-launch:hover { color: #fff; background: #6248db; border-color: #8068f1; }
+    .remove-button {
+      font-size: 17px;
+    }
+    .remove-button:hover { color: #ff8c9a; border-color: #a44f63; }
+    .empty-list { padding: 14px 8px; color: #8e91a1; font-size: 13px; line-height: 1.8; }
+
+    .divider { height: 1px; margin: 16px 0; background: linear-gradient(90deg, transparent, #343647, transparent); }
+    .form-title { margin: 0 0 12px; font-size: 14px; }
+    label { display: block; margin: 12px 0 7px; color: #b7b9c5; font-size: 11px; }
+    input {
+      width: 100%;
+      padding: 12px 13px;
+      color: #f4f4f8;
+      background: #10121b;
+      border: 1px solid #343646;
+      border-radius: 11px;
+      outline: none;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    input:focus { border-color: #8068f1; box-shadow: 0 0 0 3px #8068f122; }
+    .add-button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      color: white;
+      font-weight: 700;
+      background: linear-gradient(120deg, #917cff, #6848e7);
+      border: 0;
+      border-radius: 11px;
+      box-shadow: 0 8px 24px #6349db36;
+      transition: filter .16s ease, transform .16s ease;
+    }
+    .add-button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .status { min-height: 20px; margin: 10px 0 0; color: #ff9aa7; font-size: 12px; line-height: 1.6; }
+    footer { display: flex; justify-content: center; gap: 8px; padding-top: 25px; color: #727586; text-align: center; font-size: 11px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #ad9dff; outline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 620px); }
+      header { padding: 17px 0; }
+      .header-note { padding: 8px 10px; font-size: 10px; }
+      main { padding-top: 32px; }
+      .intro { align-items: start; margin-bottom: 22px; }
+      .hero-tip { display: none; }
+      .layout { grid-template-columns: 1fr; }
+      .library { grid-row: 1; }
+      .games { max-height: 210px; }
+      .player-panel, .library { padding: 15px; }
+      .player-heading { align-items: flex-start; }
+      .player-actions { align-items: flex-end; flex-direction: column-reverse; gap: 7px; }
+      .open-game-link { padding: 8px 10px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">🎮</span><span>منطقة اللعب</span></div>
+      <div class="header-note"><span class="live-dot" aria-hidden="true"></span>ألعابك المفضلة، في مكان واحد</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">مكتبتك الخاصة</div>
+          <h1>مغامرتك القادمة <span>تبدأ هنا</span></h1>
+          <p>أضف رابط لعبتك وشغّلها بالطريقة الأنسب: داخل الموقع أو مباشرة في تبويب جديد.</p>
+        </div>
+        <div class="hero-tip"><strong>أي رابط لعبة ويب</strong>الألعاب المتوافقة تعمل داخل المشغّل، والباقي افتحه مباشرة بضغطة.</div>
+      </section>
+
+      <div class="layout">
+        <section class="panel player-panel" aria-label="مشغل الألعاب">
+          <div class="player-heading">
+            <h2>مشغل الألعاب</h2>
+            <div class="player-actions">
+              <span class="playing-label" id="playingLabel">اختر لعبة من مكتبتك</span>
+              <a class="open-game-link" id="openGameLink" target="_blank" rel="noopener noreferrer" hidden>تشغيل خارج الصفحة ↗</a>
+            </div>
+          </div>
+          <div class="screen" id="screen">
+            <div class="empty-screen"><span aria-hidden="true">🕹️</span>اختر لعبة من المكتبة أو أضف رابطًا جديدًا لتبدأ</div>
+          </div>
+          <p class="screen-note">إذا ظهرت رسالة خطأ أو شاشة فارغة، جرّب زر «تشغيل خارج الصفحة»؛ بعض الألعاب تتطلب فتحها مباشرة في تبويب مستقل.</p>
+        </section>
+
+        <aside class="panel library">
+          <div class="section-heading">
+            <h2>مكتبتي</h2>
+            <span class="count" id="gameCount">0 ألعاب</span>
+          </div>
+          <input class="search-input" id="searchGames" type="search" placeholder="ابحث في ألعابك..." aria-label="ابحث في ألعابك">
+          <div class="games" id="games" aria-live="polite"></div>
+          <div class="divider"></div>
+          <h3 class="form-title">أضف لعبة جديدة</h3>
+          <form id="gameForm">
+            <label for="gameName">اسم اللعبة</label>
+            <input id="gameName" name="name" maxlength="60" placeholder="مثال: لعبتي المفضلة" required>
+            <label for="gameUrl">رابط اللعبة</label>
+            <input id="gameUrl" name="url" type="url" inputmode="url" placeholder="https://example.com/game" required>
+            <button class="add-button" type="submit">＋ إضافة إلى مكتبتي</button>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <footer><span class="live-dot" aria-hidden="true"></span>روابطك محفوظة على هذا الجهاز فقط.</footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "play-zone-games";
+    const gamesElement = document.getElementById("games");
+    const gameCount = document.getElementById("gameCount");
+    const screen = document.getElementById("screen");
+    const playingLabel = document.getElementById("playingLabel");
+    const openGameLink = document.getElementById("openGameLink");
+    const status = document.getElementById("status");
+    const form = document.getElementById("gameForm");
+    const searchGames = document.getElementById("searchGames");
+    let games = [];
+    let activeId = null;
+
+    function isHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function saveGames() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = "تعذر حفظ المكتبة في هذا المتصفح.";
+      }
+    }
+
+    function playGame(game) {
+      activeId = game.id;
+      playingLabel.textContent = game.name;
+      openGameLink.href = game.url;
+      openGameLink.hidden = false;
+      screen.replaceChildren();
+
+      const frame = document.createElement("iframe");
+      frame.src = game.url;
+      frame.title = game.name;
+      frame.allow = "gamepad";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "no-referrer";
+      frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-presentation");
+      screen.appendChild(frame);
+
+      renderGames();
+    }
+
+    function removeGame(id) {
+      games = games.filter(function (game) { return game.id !== id; });
+      saveGames();
+      if (activeId === id) {
+        activeId = null;
+        playingLabel.textContent = "اختر لعبة من مكتبتك";
+        openGameLink.hidden = true;
+        const empty = document.createElement("div");
+        empty.className = "empty-screen";
+        empty.textContent = "اختر لعبة من المكتبة أو أضف رابطًا جديدًا لتبدأ";
+        screen.replaceChildren(empty);
+      }
+      renderGames();
+    }
+
+    function renderGames() {
+      gamesElement.replaceChildren();
+      gameCount.textContent = games.length + (games.length === 1 ? " لعبة" : " ألعاب");
+
+      if (games.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-list";
+        empty.textContent = "ما أضفت ألعابًا بعد. أضف أول رابط وابدأ اللعب!";
+        gamesElement.appendChild(empty);
+        return;
+      }
+
+      const query = searchGames.value.trim().toLocaleLowerCase();
+      const visibleGames = games.filter(function (game) {
+        return game.name.toLocaleLowerCase().includes(query) || game.url.toLocaleLowerCase().includes(query);
+      });
+
+      if (visibleGames.length === 0) {
+        const noResults = document.createElement("div");
+        noResults.className = "empty-list";
+        noResults.textContent = "ما لقينا لعبة بهذا الاسم.";
+        gamesElement.appendChild(noResults);
+        return;
+      }
+
+      visibleGames.forEach(function (game) {
+        const row = document.createElement("div");
+        row.className = "game-row";
+
+        const select = document.createElement("button");
+        select.type = "button";
+        select.className = "game-select" + (game.id === activeId ? " active" : "");
+        select.setAttribute("aria-label", "تشغيل " + game.name);
+        const emoji = document.createElement("span");
+        emoji.className = "game-emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = "🎲";
+        const name = document.createElement("span");
+        name.className = "game-name";
+        name.textContent = game.name;
+        select.append(emoji, name);
+        select.addEventListener("click", function () { playGame(game); });
+
+        const launch = document.createElement("a");
+        launch.className = "quick-launch";
+        launch.href = game.url;
+        launch.target = "_blank";
+        launch.rel = "noopener noreferrer";
+        launch.textContent = "↗";
+        launch.setAttribute("aria-label", "فتح " + game.name + " في تبويب جديد");
+        launch.title = "فتح مباشرة في تبويب جديد";
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "حذف " + game.name);
+        remove.addEventListener("click", function () { removeGame(game.id); });
+
+        row.append(select, launch, remove);
+        gamesElement.appendChild(row);
+      });
+    }
+
+    searchGames.addEventListener("input", renderGames);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      status.textContent = "";
+      const name = document.getElementById("gameName").value.trim();
+      const rawUrl = document.getElementById("gameUrl").value.trim();
+      if (!name || !isHttpUrl(rawUrl)) {
+        status.textContent = "أدخل اسمًا ورابطًا صحيحًا يبدأ بـ https:// أو http://.";
+        return;
+      }
+
+      const game = { id: String(Date.now()) + Math.random().toString(16).slice(2), name: name, url: new URL(rawUrl).href };
+      games.unshift(game);
+      saveGames();
+      renderGames();
+      form.reset();
+      playGame(game);
+    });
+
+    try {
+      const storedGames = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(storedGames)) {
+        games = storedGames.filter(function (game) {
+          return game && typeof game.id === "string" && typeof game.name === "string" &&
+            typeof game.url === "string" && isHttpUrl(game.url);
+        });
+      }
+    } catch (error) {
+      status.textContent = "تعذر قراءة الألعاب المحفوظة. يمكنك إضافة ألعاب جديدة.";
+    }
+    renderGames();
+  </script>
+</body>
+</html>
